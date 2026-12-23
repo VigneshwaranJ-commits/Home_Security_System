@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDS Monitoring Dashboard | Home Security System — Arduino UNO</title>
+  <meta name="description" content="Real-time Arduino UNO Home Intrusion Detection System Monitoring Dashboard using Web Serial API." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="assets/css/dashboard.css" />
+</head>
+<body>
+
+  <!-- =========================================================
+       TOP NAVIGATION HEADER
+       ========================================================= -->
+  <header class="dash-navbar">
+    <div class="dash-container dash-navbar-inner">
+      <div class="dash-nav-left">
+        <!-- Clickable Logo returns to Homepage -->
+        <a href="index.html" class="brand" aria-label="Return to Home Security System Homepage">
+          <div class="brand-icon-wrap">
+            <svg viewBox="0 0 48 54" class="brand-shield-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 2L44 10V26C44 38.2 35.4 48.2 24 52C12.6 48.2 4 38.2 4 26V10L24 2Z" stroke="#F97316" stroke-width="2.6" fill="rgba(249,115,22,0.14)" />
+              <path d="M24 14L13 23H16V35H32V23H35L24 14Z" fill="#FACC15" />
+              <rect x="21.2" y="25.5" width="5.6" height="5.2" rx="1" fill="#151515" />
+              <path d="M22.2 25.5V23.8C22.2 22.8 23 22 24 22C25 22 25.8 22.8 25.8 23.8V25.5" stroke="#151515" stroke-width="1.3" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">Home Security</span>
+            <span class="brand-sub">IDS Monitoring</span>
+          </div>
+        </a>
+
+        <a href="index.html" class="btn-back-home" id="back-to-home-btn">
+          <span>← BACK TO HOME</span>
+        </a>
+      </div>
+
+      <div class="dash-nav-right">
+        <div class="header-conn-pill state-disconnected" id="header-conn-pill">
+          <span class="pill-dot"></span>
+          <span id="header-conn-text">DISCONNECTED</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="dash-main">
+    <div class="dash-container">
+
+      <!-- Page Banner -->
+      <section class="dash-hero-bar">
+        <div>
+          <div class="eyebrow-tag">ARDUINO UNO • WEB SERIAL TELEMETRY (9600 BAUD)</div>
+          <h1>Home Intrusion Detection System Monitoring</h1>
+          <p class="dash-subtitle">
+            Real-time physical hardware monitoring for IR Sensor (D2), Active Buzzer (D8), Red LED (D9), and Green LED (D10).
+          </p>
+        </div>
+        <div class="compat-notice" id="serial-compat-banner" hidden></div>
+      </section>
+
+      <!-- =========================================================
+           ROW 1: SECTION 1 (ARDUINO CONNECTION) & SECTION 2 (LIVE SECURITY STATUS)
+           ========================================================= -->
+      <div class="top-telemetry-grid">
+
+        <!-- 1. ARDUINO CONNECTION -->
+        <section class="dash-card glow-card" id="section-connection">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="card-ico orange">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 7v4h1v2h-3V5h2l-3-4-3 4h2v8H8v-2.07c.7-.37 1.2-1.08 1.2-1.93 0-1.21-.99-2.2-2.2-2.2-1.21 0-2.2.99-2.2 2.2 0 .85.5 1.56 1.2 1.93V13c0 1.11.89 2 2 2h3v3.05c-.71.37-1.2 1.1-1.2 1.95 0 1.22.99 2.2 2.2 2.2 1.21 0 2.2-.98 2.2-2.2 0-.85-.49-1.58-1.2-1.95V15h3c1.11 0 2-.89 2-2v-2h1V7h-4z"/></svg>
+              </span>
+              <h2>1. Arduino Connection</h2>
+            </div>
+            <span class="conn-badge state-disconnected" id="conn-state-badge">DISCONNECTED</span>
+          </div>
+
+          <div class="conn-actions-row">
+            <button type="button" class="btn-connect" id="btn-connect-arduino">
+              <span>CONNECT ARDUINO</span>
+            </button>
+            <button type="button" class="btn-disconnect" id="btn-disconnect-arduino" disabled>
+              <span>DISCONNECT ARDUINO</span>
+            </button>
+          </div>
+
+          <div class="conn-error-box" id="conn-error-box" hidden></div>
+
+          <div class="telemetry-kv-grid">
+            <div class="kv-item">
+              <span class="kv-label">A. USB Serial Connection</span>
+              <strong class="kv-value mono" id="val-usb-status">DISCONNECTED</strong>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">B. Arduino Initialization</span>
+              <strong class="kv-value mono" id="val-init-status">NOT INITIALIZED</strong>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">C. Hardware Monitoring</span>
+              <strong class="kv-value mono" id="val-monitoring-status">OFFLINE</strong>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Selected Baud Rate</span>
+              <strong class="kv-value mono" id="val-baud-rate">9600 bps</strong>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Last Communication</span>
+              <strong class="kv-value mono" id="val-last-comm">Unavailable</strong>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Last Received Message</span>
+              <strong class="kv-value mono accent" id="val-last-msg">—</strong>
+            </div>
+          </div>
+
+          <div class="serial-console-mini">
+            <div class="console-mini-head">
+              <span>Live USB Serial Stream</span>
+              <span class="hint-text">Close Arduino IDE Serial Monitor before connecting</span>
+            </div>
+            <div class="console-mini-log" id="serial-stream-log">
+              <div class="log-muted">[SYSTEM] Ready. Click CONNECT ARDUINO and select your Arduino UNO COM port.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. LIVE SECURITY STATUS -->
+        <section class="dash-card glow-card security-hero-card state-offline" id="section-security-status">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="card-ico amber">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+              </span>
+              <h2>2. Live Security Status</h2>
+            </div>
+            <span class="mode-badge" id="operating-mode-badge">MODE: OFFLINE</span>
+          </div>
+
+          <div class="security-banner-display" id="security-banner-display">
+            <div class="security-radar-ring">
+              <div class="security-shield-icon" id="security-shield-icon">
+                <svg viewBox="0 0 64 72" fill="none">
+                  <path d="M32 4L58 14V34C58 50.5 46.8 64.2 32 69C17.2 64.2 6 50.5 6 34V14L32 4Z" stroke="currentColor" stroke-width="3.5" fill="rgba(255,255,255,0.04)"/>
+                  <path d="M32 20L19 31H23V46H41V31H45L32 20Z" fill="currentColor"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="security-status-text-block">
+              <span class="status-kicker" id="security-kicker">HARDWARE NOT CONNECTED</span>
+              <div class="security-main-state" id="security-main-state">AWAITING ARDUINO</div>
+              <p class="security-state-desc" id="security-state-desc">
+                Connect your physical Arduino UNO via USB Serial to receive live IR intrusion status.
+              </p>
+            </div>
+          </div>
+
+          <!-- 7. SYSTEM CONTROLS (Integrated directly below Live Security Status for fast operator control) -->
+          <div class="controls-subpanel" id="section-controls">
+            <div class="controls-subhead">
+              <h3>7. System Controls</h3>
+              <span class="cmd-pending-tag" id="cmd-pending-tag" hidden>Sending command...</span>
+            </div>
+
+            <div class="controls-btn-row">
+              <button type="button" class="ctrl-btn btn-arm" id="btn-arm-system" disabled>
+                <span>ARM SYSTEM</span>
+              </button>
+              <button type="button" class="ctrl-btn btn-disarm" id="btn-disarm-system" disabled>
+                <span>DISARM SYSTEM</span>
+              </button>
+              <button type="button" class="ctrl-btn btn-status" id="btn-check-status" disabled>
+                <span>CHECK STATUS</span>
+              </button>
+            </div>
+
+            <div class="ctrl-feedback-msg is-warn" id="ctrl-feedback-msg">
+              Hardware commands disabled: Connect Arduino UNO via USB Serial first.
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- =========================================================
+           ROW 2: HARDWARE MONITORING (SECTIONS 3, 4, 5, 6)
+           ========================================================= -->
+      <section class="hw-section" aria-label="Hardware Component Monitoring">
+        <div class="hw-grid">
+          <!-- 3. IR Sensor Monitoring -->
+          <article class="dash-card hw-card" id="card-ir-sensor">
+            <div class="hw-card-top">
+              <div class="hw-ico">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+              </div>
+              <span class="pin-chip">PIN D2</span>
+            </div>
+            <h3>3. IR Sensor Monitoring</h3>
+            <div class="hw-state-row">
+              <span class="indicator-dot offline" id="dot-ir"></span>
+              <span class="hw-state-val" id="val-ir-sensor">UNCONFIRMED</span>
+            </div>
+            <p class="hw-subnote" id="note-ir-sensor">Active LOW detection • Waiting for Arduino</p>
+          </article>
+
+          <!-- 4. Buzzer Status -->
+          <article class="dash-card hw-card" id="card-buzzer">
+            <div class="hw-card-top">
+              <div class="hw-ico">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+              </div>
+              <span class="pin-chip">PIN D8</span>
+            </div>
+            <h3>4. Buzzer Status</h3>
+            <div class="hw-state-row">
+              <span class="indicator-dot offline" id="dot-buzzer"></span>
+              <span class="hw-state-val" id="val-buzzer">UNCONFIRMED</span>
+            </div>
+            <p class="hw-subnote" id="note-buzzer">Active Piezo Alarm • Waiting for Arduino</p>
+          </article>
+
+          <!-- 5. Red LED Status -->
+          <article class="dash-card hw-card" id="card-red-led">
+            <div class="hw-card-top">
+              <div class="hw-ico">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg>
+              </div>
+              <span class="pin-chip">PIN D9 (220Ω)</span>
+            </div>
+            <h3>5. Red LED Status</h3>
+            <div class="hw-state-row">
+              <span class="indicator-dot offline" id="dot-red-led"></span>
+              <span class="hw-state-val" id="val-red-led">UNCONFIRMED</span>
+            </div>
+            <p class="hw-subnote" id="note-red-led">Intrusion Indicator • Waiting for Arduino</p>
+          </article>
+
+          <!-- 6. Green LED Status -->
+          <article class="dash-card hw-card" id="card-green-led">
+            <div class="hw-card-top">
+              <div class="hw-ico">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg>
+              </div>
+              <span class="pin-chip">PIN D10 (220Ω)</span>
+            </div>
+            <h3>6. Green LED Status</h3>
+            <div class="hw-state-row">
+              <span class="indicator-dot offline" id="dot-green-led"></span>
+              <span class="hw-state-val" id="val-green-led">UNCONFIRMED</span>
+            </div>
+            <p class="hw-subnote" id="note-green-led">Secure Indicator • Waiting for Arduino</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           ROW 3: SECTION 9 (SECURITY STATISTICS)
+           ========================================================= -->
+      <section class="dash-card glow-card stats-section" id="section-statistics">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="card-ico amber">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h4v8H3v-8zm7-6h4v14h-4V7zm7-4h4v18h-4V3z"/></svg>
+            </span>
+            <h2>9. Security Statistics</h2>
+          </div>
+          <span class="storage-pill" id="storage-status-pill">Storage: Browser LocalStorage</span>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <span class="stat-label">Total Intrusion Events</span>
+            <strong class="stat-value danger" id="stat-total-intrusions">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Total Secure Events</span>
+            <strong class="stat-value success" id="stat-total-secure">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Current System Status</span>
+            <strong class="stat-value" id="stat-current-status">Unavailable</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Arduino Connection</span>
+            <strong class="stat-value" id="stat-arduino-conn">DISCONNECTED</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Last Intrusion Time</span>
+            <strong class="stat-value mono" id="stat-last-intrusion">Unavailable</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           ROW 4: SERIAL DEBUG CONSOLE
+           ========================================================= -->
+      <section class="dash-card glow-card debug-section" id="section-serial-debug">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="card-ico amber">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-9 11H6v-2h5v2zm7-4H6V9h12v2z"/></svg>
+            </span>
+            <h2>Serial Debug Console</h2>
+          </div>
+          <button type="button" class="tool-btn" id="btn-clear-debug">Clear Debug Log</button>
+        </div>
+
+        <div class="debug-metrics-grid">
+          <div class="kv-item">
+            <span class="kv-label">Serial Connection Status</span>
+            <strong class="kv-value mono" id="dbg-conn-status">DISCONNECTED</strong>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Last Received Message</span>
+            <strong class="kv-value mono accent" id="dbg-last-msg">—</strong>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Message Timestamp</span>
+            <strong class="kv-value mono" id="dbg-last-time">Unavailable</strong>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">Serial Communication Errors</span>
+            <strong class="kv-value mono" id="dbg-last-error">None</strong>
+          </div>
+        </div>
+
+        <div class="serial-console-mini debug-console-box">
+          <div class="console-mini-head">
+            <span>Received Arduino Messages &amp; Web Serial Diagnostics</span>
+            <span class="hint-text">Open Browser DevTools (F12 → Console) for raw stream logs</span>
+          </div>
+          <div class="console-mini-log debug-log-body" id="dbg-log-stream">
+            <div class="log-muted">[DEBUG] Serial Debug Console initialized. Waiting for USB connection...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           ROW 5: SECTION 8 (INTRUSION EVENT HISTORY)
+           ========================================================= -->
+      <section class="dash-card glow-card history-section" id="section-history">
+        <div class="card-head history-head">
+          <div class="card-title-wrap">
+            <span class="card-ico orange">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 3a9 9 0 00-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0013 21a9 9 0 000-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+            </span>
+            <h2>8. Intrusion Event History</h2>
+          </div>
+
+          <div class="history-toolbar">
+            <input type="search" id="event-search-input" class="search-input" placeholder="Search events..." aria-label="Search Intrusion Events" />
+            <button type="button" class="tool-btn" id="btn-export-csv">Export CSV</button>
+            <button type="button" class="tool-btn danger" id="btn-clear-history">Clear History</button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="events-table">
+            <thead>
+              <tr>
+                <th>Event ID</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Event Type</th>
+                <th>Sensor Status</th>
+                <th>Buzzer Status</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody id="events-table-body">
+              <tr class="empty-row">
+                <td colspan="7">No events recorded yet. Connect your Arduino UNO to log real-time hardware transitions.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           ROW 6: CAMERA MONITORING & TELEGRAM NOTIFICATIONS
+           ========================================================= -->
+      <div class="future-grid">
+        <!-- Camera Monitoring -->
+        <section class="dash-card glow-card" id="section-camera">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="card-ico orange">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+              </span>
+              <h2>Camera Monitoring (WebRTC / MediaRecorder)</h2>
+            </div>
+            <div class="chip-pair">
+              <span class="cam-status-chip" id="cam-status-chip">CAMERA OFF</span>
+              <span class="cam-status-chip" id="cam-recording-badge">CAMERA OFF</span>
+            </div>
+          </div>
+
+          <div class="cam-preview-wrap">
+            <video id="webcam-preview" autoplay playsinline muted></video>
+            <div class="cam-placeholder" id="cam-placeholder">
+              <span>Camera inactive. Click <strong>Start Camera</strong> or <strong>TEST CAMERA</strong> to grant browser permission.</span>
+            </div>
+          </div>
+
+          <div class="cam-controls">
+            <button type="button" class="tool-btn primary" id="btn-start-camera">Start Camera</button>
+            <button type="button" class="tool-btn" id="btn-stop-camera" disabled>Stop Camera</button>
+            <button type="button" class="tool-btn" id="btn-test-camera">TEST CAMERA</button>
+            <label class="toggle-check">
+              <input type="checkbox" id="chk-auto-record" checked />
+              <span>Auto-record pre-event + 12s intrusion clip</span>
+            </label>
+          </div>
+          <div class="cam-recording-status" id="cam-recording-status">
+            Monitoring page and camera must remain active in this browser tab to record intrusion clips.
+          </div>
+        </section>
+
+        <!-- Telegram Notifications -->
+        <section class="dash-card glow-card" id="section-telegram">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="card-ico amber">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+              </span>
+              <h2>Telegram Notifications (Automatic Alerts)</h2>
+            </div>
+            <span class="tg-config-chip" id="tg-config-chip">CHECKING SERVER...</span>
+          </div>
+
+          <div class="tg-metrics-grid">
+            <div class="kv-item">
+              <span class="kv-label">Telegram Connection</span>
+              <strong class="kv-value mono" id="tg-conn-status">Checking...</strong>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Camera Connection</span>
+              <strong class="kv-value mono" id="tg-cam-status">DISCONNECTED</strong>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Recording Status</span>
+              <strong class="kv-value mono" id="tg-rec-status">CAMERA OFF</strong>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Last Intrusion (IST)</span>
+              <strong class="kv-value mono" id="tg-last-intrusion-dt">Unavailable</strong>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Last Telegram Notification</span>
+              <strong class="kv-value" id="tg-last-notify-status">None sent yet</strong>
+            </div>
+            <div class="kv-item">
+              <span class="kv-label">Last Video Upload</span>
+              <strong class="kv-value" id="tg-last-upload-status">None uploaded yet</strong>
+            </div>
+          </div>
+
+          <label class="toggle-check tg-toggle-box">
+            <input type="checkbox" id="chk-telegram-alerts" checked />
+            <span>Automatically send Telegram alert &amp; recorded video on INTRUSION_DETECTED</span>
+          </label>
+
+          <div class="tg-status-log" id="tg-status-log">
+            Checking server Telegram configuration...
+          </div>
+
+          <div class="tg-actions-row">
+            <button type="button" class="tool-btn primary" id="btn-test-telegram">TEST TELEGRAM</button>
+            <button type="button" class="tool-btn" id="btn-check-telegram">Re-check Server</button>
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="dash-footer">
+    <div class="dash-container dash-footer-inner">
+      <span>Home Security System — IDS Monitoring Dashboard • By Vigneshwaran J</span>
+      <span>Hardware: Arduino UNO • Pins: IR D2 | Buzzer D8 | Red D9 | Green D10</span>
+    </div>
+  </footer>
+
+  <!-- Decoupled Modules -> Dashboard UI Controller -->
+  <script src="assets/js/arduino-serial.js"></script>
+  <script src="assets/js/camera.js"></script>
+  <script src="assets/js/telegram.js"></script>
+  <script src="assets/js/dashboard.js"></script>
+</body>
+</html>

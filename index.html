@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home Security System | By Vigneshwaran J — Arduino UNO</title>
+  <meta name="description" content="Smart Protection. Intelligent Detection. Real-Time Security. A powerful Arduino Uno home security platform by Vigneshwaran J." />
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body class="is-loading">
+
+  <!-- =========================================================
+       CYBER-SECURITY 2D/3D ANIMATED PRELOADER
+       ========================================================= -->
+  <div id="preloader" class="preloader" aria-label="System Boot Loader">
+    <canvas id="loader-2d-canvas" class="loader-canvas"></canvas>
+    <div class="preloader-content">
+      <div class="loader-3d-emblem">
+        <div class="loader-ring ring-outer"></div>
+        <div class="loader-ring ring-mid"></div>
+        <div class="loader-ring ring-inner"></div>
+        <div class="loader-shield-core">
+          <svg viewBox="0 0 80 92" class="loader-shield-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="loaderAmberGrad" x1="0" y1="0" x2="80" y2="92" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFD54F" />
+                <stop offset="50%" stop-color="#FFB020" />
+                <stop offset="100%" stop-color="#FF7B00" />
+              </linearGradient>
+            </defs>
+            <path class="shield-stroke-anim" d="M40 4L73 17V44C73 64.5 58.8 81.2 40 88C21.2 81.2 7 64.5 7 44V17L40 4Z" stroke="url(#loaderAmberGrad)" stroke-width="3.2" fill="rgba(255, 176, 32, 0.08)" />
+            <path d="M40 24L22 38H27V57H53V38H58L40 24Z" fill="#FFF8E7" />
+            <rect x="35.5" y="43" width="9" height="8" rx="1.5" fill="#0B0D12" />
+            <path d="M37 43V40C37 38.3 38.3 37 40 37C41.7 37 43 38.3 43 40V43" stroke="#0B0D12" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="loader-telemetry">
+        <div class="loader-brand">HOME SECURITY SYSTEM</div>
+        <div class="loader-status-line">
+          <span class="status-dot"></span>
+          <span id="loader-status-text">INITIALIZING ARDUINO UNO CORE...</span>
+        </div>
+        <div class="loader-progress-wrap">
+          <div class="loader-progress-track">
+            <div id="loader-progress-bar" class="loader-progress-bar"></div>
+          </div>
+          <span id="loader-percent" class="loader-percent">0%</span>
+        </div>
+        <button id="loader-skip-btn" class="loader-skip-btn" type="button">Skip Boot Sequence →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TOP NAVIGATION BAR
+       ========================================================= -->
+  <header class="navbar" id="navbar">
+    <div class="navbar-inner container">
+      <!-- Brand -->
+      <a href="#home" class="brand" aria-label="Home Security System Home">
+        <div class="brand-icon-wrap">
+          <svg viewBox="0 0 48 54" class="brand-shield-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 2L44 10V26C44 38.2 35.4 48.2 24 52C12.6 48.2 4 38.2 4 26V10L24 2Z" stroke="#FFB020" stroke-width="2.6" fill="rgba(255,167,38,0.12)" />
+            <path d="M24 14L13 23H16V35H32V23H35L24 14Z" fill="#FFB020" />
+            <rect x="21.2" y="25.5" width="5.6" height="5.2" rx="1" fill="#0B0D12" />
+            <path d="M22.2 25.5V23.8C22.2 22.8 23 22 24 22C25 22 25.8 22.8 25.8 23.8V25.5" stroke="#0B0D12" stroke-width="1.3" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Home Security</span>
+          <span class="brand-sub">System</span>
+        </div>
+      </a>
+
+      <!-- Mobile Menu Toggle -->
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle Navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <!-- Navigation Links -->
+      <nav class="nav-links" id="nav-links" aria-label="Primary Navigation">
+        <a href="#home" class="nav-link active" data-section="home">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg>
+          <span>Home</span>
+        </a>
+        <a href="#about" class="nav-link" data-section="about">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+          <span>About System</span>
+        </a>
+        <div class="nav-dropdown" id="projects-dropdown">
+          <a href="#projects" class="nav-link nav-dropdown-trigger" data-section="projects">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg>
+            <span>Security Projects</span>
+            <svg class="nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>
+          </a>
+          <div class="dropdown-menu">
+            <a href="#project-01" class="dropdown-item">
+              <span class="dropdown-badge">01</span>
+              <div>
+                <strong>IDS Monitoring System</strong>
+                <small>IR Sensor • Buzzer • Live Cam • Telegram</small>
+              </div>
+            </a>
+            <a href="ids-monitoring.html" class="dropdown-item">
+              <span class="dropdown-badge live">LIVE</span>
+              <div>
+                <strong>Open IDS Dashboard</strong>
+                <small>Connect Arduino UNO via USB Serial</small>
+              </div>
+            </a>
+          </div>
+        </div>
+        <a href="#technologies" class="nav-link" data-section="technologies">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+          <span>Technologies</span>
+        </a>
+        <a href="#contact" class="nav-link" data-section="contact" data-open-modal="contact-modal">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          <span>Contact</span>
+        </a>
+      </nav>
+
+      <!-- Right CTA -->
+      <div class="nav-actions">
+        <button id="replay-loader-btn" class="replay-btn" type="button" title="Replay 3D Boot Loader">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <button class="btn-secure-home" type="button" data-open-modal="ids-modal">
+          <span class="green-shield-badge">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z"/></svg>
+          </span>
+          <span>Secure Your Home</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Glowing Circuit Border Underneath Navbar -->
+    <div class="circuit-divider nav-circuit-line" aria-hidden="true">
+      <svg viewBox="0 0 1440 24" preserveAspectRatio="none">
+        <path class="circuit-base" d="M0 10 H160 L185 20 H340 L355 10 H1085 L1100 20 H1255 L1280 10 H1440" />
+        <path class="circuit-pulse" d="M0 10 H160 L185 20 H340 L355 10 H1085 L1100 20 H1255 L1280 10 H1440" />
+      </svg>
+    </div>
+  </header>
+
+  <main>
+    <!-- =========================================================
+         HERO SECTION (2D/3D ANIMATED + SMART HOME NIGHT SCENE)
+         ========================================================= -->
+    <section class="hero" id="home">
+      <!-- Atmospheric Night Smart Home Layer -->
+      <div class="hero-bg-wrap" aria-hidden="true">
+        <img src="assets/images/hero-house.jpg" alt="" class="hero-bg-img" id="hero-bg-img" />
+        <div class="hero-bg-vignette"></div>
+      </div>
+
+      <!-- 2D Animated Circuit Traces & Floating Particles Canvas -->
+      <canvas id="hero-2d-canvas" class="hero-2d-canvas" aria-hidden="true"></canvas>
+
+      <!-- Decorative Corner Circuit Traces (Left & Right) -->
+      <svg class="hero-circuit-overlay" viewBox="0 0 1440 620" preserveAspectRatio="none" aria-hidden="true">
+        <!-- Top-Left Circuit Branches -->
+        <path class="trace-path" d="M0 55 H140 L170 85 H260" />
+        <path class="trace-path delay-1" d="M0 95 H90 L115 120 H190" />
+        <circle class="trace-node" cx="260" cy="85" r="3.5" />
+        <circle class="trace-node" cx="190" cy="120" r="3" />
+        <!-- Bottom-Right Circuit Branches -->
+        <path class="trace-path delay-2" d="M1440 530 H1280 L1245 565 H1080" />
+        <path class="trace-path delay-3" d="M1440 570 H1340 L1305 600 H1160" />
+        <circle class="trace-node" cx="1080" cy="565" r="3.5" />
+        <circle class="trace-node" cx="1160" cy="600" r="3" />
+      </svg>
+
+      <!-- Interactive 3D Three.js Canvas (3D Holographic Shield + 3D CCTV Camera) -->
+      <div id="hero-3d-stage" class="hero-3d-stage" aria-hidden="true"></div>
+
+      <!-- Top-Right Interactive Surveillance HUD Overlay -->
+      <div class="cctv-hud-tag" aria-hidden="true">
+        <span class="rec-dot"></span>
+        <span>CAM-01 • ARMED</span>
+      </div>
+
+      <!-- Hero Content -->
+      <div class="hero-container container">
+        <div class="hero-content">
+          <h1 class="hero-title reveal-item" data-delay="1">
+            Home <span class="amber-gradient-text">Security</span> System
+          </h1>
+          <p class="hero-author reveal-item" data-delay="2">By Vigneshwaran J</p>
+
+          <div class="arduino-pill reveal-item" data-delay="3">
+            <span class="arduino-infinity-badge" aria-hidden="true">
+              <svg viewBox="0 0 60 30" fill="none">
+                <path d="M17.5 6C11.7 6 7 10.03 7 15s4.7 9 10.5 9c4.6 0 7.7-3.1 12.5-9 4.8-5.9 7.9-9 12.5-9C48.3 6 53 10.03 53 15s-4.7 9-10.5 9c-4.6 0-7.7-3.1-12.5-9-4.8-5.9-7.9-9-12.5-9z" stroke="#FFB020" stroke-width="3.4" stroke-linecap="round"/>
+                <path d="M14 15h7M39 15h7M42.5 11.5v7" stroke="#FFB020" stroke-width="2.4" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span>Using Arduino UNO</span>
+          </div>
+
+          <h2 class="hero-tagline reveal-item" data-delay="4">
+            Smart Protection. Intelligent Detection. Real-Time Security.
+          </h2>
+
+          <p class="hero-description reveal-item" data-delay="5">
+            A powerful home security platform built with Arduino Uno, designed to detect unauthorized access and keep your home safe.
+          </p>
+
+          <div class="hero-cta-group reveal-item" data-delay="6">
+            <a href="#projects" class="btn-primary-amber">
+              <svg class="btn-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M13.13 22.19L11.5 18.36C13.07 17.78 14.54 17 15.9 16.09L13.13 22.19M5.64 12.5L1.81 10.87L7.91 8.1C7 9.46 6.22 10.93 5.64 12.5M21.61 2.39C21.61 2.39 16.66 .269 11 5.93C8.81 8.12 7.5 10.53 6.65 12.64C6.37 13.39 6.56 14.21 7.11 14.77L9.24 16.89C9.79 17.45 10.61 17.63 11.36 17.35C13.5 16.53 15.88 15.19 18.07 13C23.73 7.34 21.61 2.39 21.61 2.39M14.54 9.46C13.76 8.68 13.76 7.41 14.54 6.63S16.59 5.85 17.37 6.63C18.14 7.41 18.15 8.68 17.37 9.46C16.59 10.24 15.32 10.24 14.54 9.46Z"/></svg>
+              <span>Explore Projects</span>
+              <span class="arrow-shift">→</span>
+            </a>
+
+            <a href="#about" class="btn-outline-amber">
+              <svg class="btn-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+              <span>About the System</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Hero Circuit Divider -->
+      <div class="circuit-divider hero-bottom-circuit" aria-hidden="true">
+        <svg viewBox="0 0 1440 28" preserveAspectRatio="none">
+          <path class="circuit-base" d="M0 14 H360 L385 4 H540 L565 14 H875 L900 4 H1055 L1080 14 H1440" />
+          <path class="circuit-pulse" d="M0 14 H360 L385 4 H540 L565 14 H875 L900 4 H1055 L1080 14 H1440" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECURITY PROJECTS SECTION
+         ========================================================= -->
+    <section class="projects-section" id="projects">
+      <div class="container">
+        <!-- Section Title -->
+        <div class="section-header scroll-reveal">
+          <div class="section-title-row">
+            <span class="title-line left"></span>
+            <div class="section-title-badge">
+              <svg class="section-shield-ico" viewBox="0 0 36 40" fill="none">
+                <path d="M18 2L33 8V20C33 29.4 26.5 36.8 18 39.5C9.5 36.8 3 29.4 3 20V8L18 2Z" stroke="#FFB020" stroke-width="2.4" fill="rgba(255,176,32,0.14)"/>
+                <path d="M18 12L19.8 16.5L24.5 17L20.9 20.1L22 24.8L18 22.3L14 24.8L15.1 20.1L11.5 17L16.2 16.5L18 12Z" fill="#FFB020"/>
+              </svg>
+              <h2>Security Projects</h2>
+            </div>
+            <span class="title-line right"></span>
+          </div>
+          <p class="section-subtitle">Innovative Arduino-Based Security Solutions</p>
+        </div>
+
+        <!-- Featured Project 01 Card -->
+        <article class="project-showcase-card scroll-reveal" id="project-01">
+          <!-- Animated glowing perimeter trace -->
+          <div class="card-glow-border" aria-hidden="true"></div>
+          <div class="card-circuit-bg" aria-hidden="true"></div>
+
+          <!-- Top Header Row inside card -->
+          <div class="project-card-top">
+            <div class="project-badge-group">
+              <div class="project-tag">
+                <span>PROJECT 01</span>
+              </div>
+              <div class="chevrons-anim" aria-hidden="true">
+                <span>›</span><span>›</span><span>›</span>
+              </div>
+            </div>
+
+            <div class="monitoring-status-pill" id="main-status-pill">
+              <span class="status-pulse-dot" id="main-status-dot"></span>
+              <span id="main-status-label">Real-Time Monitoring</span>
+            </div>
+          </div>
+
+          <!-- Card Main Two-Column Grid -->
+          <div class="project-card-grid">
+            <!-- Left Info Column -->
+            <div class="project-info-col">
+              <h3 class="project-title">Home Intrusion Detection<br />System Monitoring</h3>
+              <p class="project-desc">
+                An Arduino Uno-powered intrusion detection project that monitors physical activity and generates immediate security alerts.
+              </p>
+
+              <!-- 5 Feature Icons Grid -->
+              <div class="project-features-row">
+                <div class="feature-item" data-feature="ir">
+                  <div class="feature-ico-box">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"/></svg>
+                  </div>
+                  <span>IR Object<br/>Detection</span>
+                </div>
+
+                <div class="feature-item" data-feature="buzzer">
+                  <div class="feature-ico-box">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/><path d="M7.58 4.08L6.15 2.65C3.75 4.48 2.17 7.3 2.03 10.5h2c.15-2.65 1.51-4.97 3.55-6.42zm12.39 6.42h2c-.15-3.2-1.73-6.02-4.12-7.85l-1.42 1.43c2.02 1.45 3.39 3.77 3.54 6.42z"/></svg>
+                  </div>
+                  <span>Buzzer<br/>Alarm</span>
+                </div>
+
+                <div class="feature-item" data-feature="leds">
+                  <div class="feature-ico-box">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg>
+                  </div>
+                  <span>Red &amp; Green<br/>LED Indicators</span>
+                </div>
+
+                <div class="feature-item" data-feature="camera">
+                  <div class="feature-ico-box">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+                  </div>
+                  <span>Live Camera<br/>Monitoring</span>
+                </div>
+
+                <div class="feature-item" data-feature="telegram">
+                  <div class="feature-ico-box">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                  </div>
+                  <span>Telegram<br/>Notifications</span>
+                </div>
+              </div>
+
+              <!-- Action Row -->
+              <div class="project-actions">
+                <a class="btn-open-ids" id="open-ids-btn" href="ids-monitoring.html">
+                  <svg class="btn-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M21 2H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H3V4h18v12z"/></svg>
+                  <span>OPEN IDS MONITORING</span>
+                  <span class="arrow-shift">→</span>
+                </a>
+
+                <button class="btn-simulate-trigger" id="quick-intrusion-toggle" type="button" title="Toggle Intrusion Demo on 3D Hardware">
+                  <span class="trigger-dot"></span>
+                  <span id="quick-trigger-label">Test Intrusion</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right 3D Interactive Hardware Stage -->
+            <div class="project-hardware-col">
+              <div class="hardware-3d-wrapper">
+                <div id="arduino-3d-stage" class="arduino-3d-stage"></div>
+                <div class="hardware-hud-hint">
+                  <span>3D Interactive Model • Drag to Rotate</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- =========================================================
+             THREE-CARD LOWER GRID: ABOUT / HOW IT WORKS / TECHNOLOGIES
+             ========================================================= -->
+        <div class="lower-cards-grid">
+          <!-- Card 1: About the System -->
+          <section class="info-card scroll-reveal" id="about">
+            <div class="info-card-header">
+              <span class="card-header-ico">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+              </span>
+              <h3>About the System</h3>
+            </div>
+            <div class="about-card-body">
+              <div class="about-shield-emblem" aria-hidden="true">
+                <svg viewBox="0 0 90 104" fill="none">
+                  <path d="M45 5L82 20V49C82 72 66.2 90.8 45 98C23.8 90.8 8 72 8 49V20L45 5Z" stroke="#FFB020" stroke-width="3.2" fill="rgba(255,176,32,0.08)" />
+                  <path d="M45 14L74 26V48C74 66.8 61.5 82.4 45 88.6C28.5 82.4 16 66.8 16 48V26L45 14Z" stroke="rgba(255,176,32,0.45)" stroke-width="1.6" />
+                  <path d="M45 29L27 43H32V64H58V43H63L45 29Z" fill="#FFB020" />
+                  <rect x="40" y="48.5" width="10" height="9" rx="1.6" fill="#0B0D12" />
+                  <path d="M41.8 48.5V45.5C41.8 43.7 43.2 42.3 45 42.3C46.8 42.3 48.2 43.7 48.2 45.5V48.5" stroke="#0B0D12" stroke-width="2" />
+                </svg>
+              </div>
+              <div class="about-text-wrap">
+                <p>
+                  This Home Security System is a collection of smart security projects using Arduino Uno, designed to provide real-time monitoring, instant alerts and enhanced home safety.
+                </p>
+                <button type="button" class="learn-more-link" data-open-modal="about-modal">
+                  Learn More <span class="arrow-shift">→</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Card 2: How It Works -->
+          <section class="info-card scroll-reveal" id="how-it-works">
+            <div class="info-card-header">
+              <span class="card-header-ico">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+              </span>
+              <h3>How It Works</h3>
+            </div>
+
+            <div class="workflow-diagram">
+              <div class="workflow-step step-1">
+                <div class="workflow-circle">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3v2H7v2H5v2H3v2h2v2H3v2h2v2h2v2h2v2h2v-2h2v2h2v-2h2v-2h2v-2h2v-2h-2v-2h2V9h-2V7h-2V5h-2V3h-2v2h-2V3H9zm0 4h6v10H9V7zm2 2v6h2V9h-2z"/></svg>
+                </div>
+                <span>Sensors<br/>Detect</span>
+              </div>
+
+              <div class="workflow-connector">
+                <span class="signal-pulse"></span>
+                <span class="connector-arrow">→</span>
+              </div>
+
+              <div class="workflow-step step-2">
+                <div class="workflow-circle">
+                  <svg viewBox="0 0 60 30" fill="none">
+                    <path d="M17.5 6C11.7 6 7 10.03 7 15s4.7 9 10.5 9c4.6 0 7.7-3.1 12.5-9 4.8-5.9 7.9-9 12.5-9C48.3 6 53 10.03 53 15s-4.7 9-10.5 9c-4.6 0-7.7-3.1-12.5-9-4.8-5.9-7.9-9-12.5-9z" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M14 15h7M39 15h7M42.5 11.5v7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <span>Arduino<br/>Processes</span>
+              </div>
+
+              <div class="workflow-connector delay">
+                <span class="signal-pulse"></span>
+                <span class="connector-arrow">→</span>
+              </div>
+
+              <div class="workflow-step step-3">
+                <div class="workflow-circle">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm6.93 6h-2.95a15.65 15.65 0 00-1.38-3.56A8.03 8.03 0 0118.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.81 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.987 7.987 0 015.07 16zm2.95-8H5.07a7.987 7.987 0 014.33-3.56A15.65 15.65 0 008.02 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 01-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg>
+                </div>
+                <span>Website<br/>Alerts</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Card 3: Technologies Used -->
+          <section class="info-card scroll-reveal" id="technologies">
+            <div class="info-card-header">
+              <span class="card-header-ico">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3v2H7v2H5v2H3v2h2v2H3v2h2v2h2v2h2v2h2v-2h2v2h2v-2h2v-2h2v-2h2v-2h-2v-2h2V9h-2V7h-2V5h-2V3h-2v2h-2V3H9zm0 4h6v10H9V7zm2 2v6h2V9h-2z"/></svg>
+              </span>
+              <h3>Technologies Used</h3>
+            </div>
+
+            <div class="tech-grid">
+              <!-- Arduino UNO -->
+              <div class="tech-badge" data-tech="Arduino UNO" data-role="Core microcontroller reading IR sensors and driving LEDs &amp; piezo alarm.">
+                <div class="tech-ico tech-arduino">
+                  <svg viewBox="0 0 60 30" fill="none">
+                    <path d="M17.5 6C11.7 6 7 10.03 7 15s4.7 9 10.5 9c4.6 0 7.7-3.1 12.5-9 4.8-5.9 7.9-9 12.5-9C48.3 6 53 10.03 53 15s-4.7 9-10.5 9c-4.6 0-7.7-3.1-12.5-9-4.8-5.9-7.9-9-12.5-9z" stroke="#FFB020" stroke-width="4.2" stroke-linecap="round"/>
+                    <path d="M14 15h7M39 15h7M42.5 11.5v7" stroke="#FFB020" stroke-width="2.6" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <span>Arduino<br/>UNO</span>
+              </div>
+
+              <!-- HTML5 -->
+              <div class="tech-badge" data-tech="HTML5" data-role="Semantic dashboard structure &amp; live camera/telemetry layout.">
+                <div class="tech-ico tech-html5">
+                  <svg viewBox="0 0 36 40" fill="none">
+                    <path d="M3 2H33L30.2 33.8L18 37.5L5.8 33.8L3 2Z" fill="#E34F26"/>
+                    <path d="M18 4.8V34.6L27.8 31.8L30.1 4.8H18Z" fill="#EF652A"/>
+                    <path d="M18 14.5H12.2L11.8 10.5H18V6.8H7.8L8.8 18.2H18V14.5ZM18 24.8L13.5 23.6L13.2 20.3H9.4L9.9 26.5L18 28.8V24.8Z" fill="#EBEBEB"/>
+                    <path d="M18 14.5V18.2H22.6L22.1 23.6L18 24.8V28.8L25.8 26.5L26.8 14.5H18ZM18 6.8V10.5H27.2L27.6 6.8H18Z" fill="#FFFFFF"/>
+                  </svg>
+                </div>
+                <span>HTML5</span>
+              </div>
+
+              <!-- CSS3 -->
+              <div class="tech-badge" data-tech="CSS3" data-role="Dark cyberpunk styling, neon amber glow &amp; 2D/3D hardware animations.">
+                <div class="tech-ico tech-css3">
+                  <svg viewBox="0 0 36 40" fill="none">
+                    <path d="M3 2H33L30.2 33.8L18 37.5L5.8 33.8L3 2Z" fill="#1572B6"/>
+                    <path d="M18 4.8V34.6L27.8 31.8L30.1 4.8H18Z" fill="#33A9DC"/>
+                    <path d="M18 14.5H11.8L12.1 18.2H18V14.5ZM18 6.8H7.8L8.2 10.5H18V6.8ZM18 24.8L13.5 23.6L13.2 20.3H9.4L9.9 26.5L18 28.8V24.8Z" fill="#EBEBEB"/>
+                    <path d="M18 14.5V18.2H22.6L22.1 23.6L18 24.8V28.8L25.8 26.5L26.8 14.5H18ZM18 6.8V10.5H27.2L26.9 14.5H18V6.8Z" fill="#FFFFFF"/>
+                  </svg>
+                </div>
+                <span>CSS3</span>
+              </div>
+
+              <!-- JavaScript -->
+              <div class="tech-badge" data-tech="JavaScript" data-role="Real-time WebGL 3D scenes, event polling &amp; interactive IDS console.">
+                <div class="tech-ico tech-js">
+                  <div class="js-square">JS</div>
+                </div>
+                <span>JavaScript</span>
+              </div>
+
+              <!-- PHP -->
+              <div class="tech-badge" data-tech="PHP" data-role="Server-side API bridge logging sensor triggers &amp; dispatching Telegram alerts.">
+                <div class="tech-ico tech-php">
+                  <div class="php-oval">php</div>
+                </div>
+                <span>PHP</span>
+              </div>
+
+              <!-- MySQL -->
+              <div class="tech-badge" data-tech="MySQL" data-role="Persistent database storing timestamped intrusion events &amp; device status.">
+                <div class="tech-ico tech-mysql">
+                  <svg viewBox="0 0 48 36" fill="none">
+                    <path d="M35.5 18.2C34 15.8 31.2 14.6 28.6 15.2C27.2 11.4 23.5 8.2 18.4 7.5C15.2 7 12.1 8 10.6 10.1C9.8 11.2 10.5 12.2 11.7 11.7C13.6 10.8 15.9 10.8 18.2 11.6C21.8 12.9 23.8 15.8 23.5 18.8C23.3 20.5 21.8 21.7 19.6 22.1C22.4 23.1 25.6 22.2 27.8 20.1C29.4 18.6 31.9 18.8 33.4 20.6C34.2 21.6 35.8 22.8 37.5 22.8C36.6 21.2 36.4 19.6 35.5 18.2Z" fill="#E5E7EB"/>
+                    <text x="24" y="33" text-anchor="middle" fill="#E5E7EB" font-size="9.5" font-weight="700" font-family="Outfit, sans-serif">MySQL</text>
+                  </svg>
+                </div>
+                <span>MySQL</span>
+              </div>
+            </div>
+            <div class="tech-tooltip-bar" id="tech-tooltip-bar">
+              Hover a technology to inspect its role in the architecture.
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       FOOTER
+       ========================================================= -->
+  <footer class="footer">
+    <div class="circuit-divider footer-circuit-line" aria-hidden="true">
+      <svg viewBox="0 0 1440 24" preserveAspectRatio="none">
+        <path class="circuit-base" d="M0 14 H190 L215 4 H390 L415 14 H1025 L1050 4 H1225 L1250 14 H1440" />
+        <path class="circuit-pulse" d="M0 14 H190 L215 4 H390 L415 14 H1025 L1050 4 H1225 L1250 14 H1440" />
+      </svg>
+    </div>
+
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <strong>Home Security System</strong>
+        <span>By Vigneshwaran J &nbsp;|&nbsp; Powered by Arduino UNO</span>
+      </div>
+
+      <div class="footer-quote">
+        “Security Today, Safety Tomorrow”
+      </div>
+
+      <div class="footer-socials" aria-label="Social Links">
+        <a href="#contact" class="social-icon github" title="GitHub Repository" data-open-modal="contact-modal">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.438 9.8 8.205 11.387.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.09-.744.083-.729.083-.729 1.205.084 1.84 1.238 1.84 1.238 1.07 1.835 2.807 1.305 3.492.998.108-.776.418-1.305.762-1.605-2.665-.305-5.467-1.334-5.467-5.931 0-1.31.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.29-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.014 2.898-.014 3.293 0 .319.216.694.825.576C20.565 22.295 24 17.798 24 12.5 24 5.87 18.627.5 12 .5z"/></svg>
+        </a>
+        <a href="#contact" class="social-icon youtube" title="YouTube Demo" data-open-modal="contact-modal">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3.01 3.01 0 00-2.12-2.13C19.5 3.56 12 3.56 12 3.56s-7.5 0-9.38.51A3.01 3.01 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3.01 3.01 0 002.12 2.13c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.01 3.01 0 002.12-2.13c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4L15.85 12 9.6 15.6z"/></svg>
+        </a>
+        <a href="#contact" class="social-icon linkedin" title="LinkedIn Profile" data-open-modal="contact-modal">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+        </a>
+        <a href="#contact" class="social-icon telegram" title="Telegram Bot Alerts" data-open-modal="ids-modal">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       INTERACTIVE IDS MONITORING CONSOLE MODAL
+       ========================================================= -->
+  <div class="modal-backdrop" id="ids-modal" role="dialog" aria-modal="true" aria-labelledby="ids-modal-title" hidden>
+    <div class="modal-panel ids-console-panel">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="badge-live"><span class="pulse-dot"></span> IDS CONSOLE v2.4</span>
+          <h3 id="ids-modal-title">Home Intrusion Detection System — Live Telemetry</h3>
+        </div>
+        <button class="modal-close" type="button" data-close-modal aria-label="Close Console">✕</button>
+      </div>
+
+      <div class="ids-console-grid">
+        <!-- Left: Simulated Live Camera & Sensor Radar -->
+        <div class="ids-cam-panel">
+          <div class="cam-feed-box" id="cam-feed-box">
+            <img src="assets/images/hero-house.jpg" alt="Perimeter Cam 01" class="cam-feed-img" />
+            <div class="cam-scanlines"></div>
+            <div class="cam-hud-top">
+              <span>CAM-01 • PERIMETER ENTRY</span>
+              <span id="cam-clock">12:55:00</span>
+            </div>
+            <div class="cam-target-box" id="cam-target-box">
+              <span class="target-label">MOTION DETECTED • IR BEAM TRIPPED</span>
+            </div>
+            <div class="cam-hud-bottom">
+              <span>ARDUINO UNO • PIN D2 (IR)</span>
+              <span id="cam-state-tag" class="state-safe">STATUS: SECURE</span>
+            </div>
+          </div>
+
+          <div class="ids-controls-bar">
+            <button id="modal-trigger-intrusion" class="btn-danger-pulse" type="button">
+              ⚡ Simulate Intrusion Alert
+            </button>
+            <button id="modal-reset-safe" class="btn-safe-reset" type="button">
+              ✓ Disarm / Reset Safe
+            </button>
+            <label class="buzzer-audio-toggle">
+              <input type="checkbox" id="buzzer-sound-toggle" checked />
+              <span>Piezo Sound</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Right: Hardware State, Telegram Log & Serial Monitor -->
+        <div class="ids-telemetry-panel">
+          <div class="hardware-indicators">
+            <div class="hw-ind-card">
+              <span class="led-indicator green active" id="modal-green-led"></span>
+              <div>
+                <strong>Green LED (D7)</strong>
+                <small id="green-led-state">ON • Area Clear</small>
+              </div>
+            </div>
+            <div class="hw-ind-card">
+              <span class="led-indicator red" id="modal-red-led"></span>
+              <div>
+                <strong>Red LED (D8)</strong>
+                <small id="red-led-state">OFF • Standby</small>
+              </div>
+            </div>
+            <div class="hw-ind-card">
+              <span class="buzzer-indicator" id="modal-buzzer-ico">🔔</span>
+              <div>
+                <strong>Piezo Buzzer (D9)</strong>
+                <small id="buzzer-state">SILENT</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="serial-monitor">
+            <div class="serial-header">
+              <span>Arduino UNO Serial &amp; Telegram Bot Log</span>
+              <span class="baud-tag">9600 baud</span>
+            </div>
+            <div class="serial-log" id="serial-log"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       ABOUT SYSTEM MODAL
+       ========================================================= -->
+  <div class="modal-backdrop" id="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-modal-title" hidden>
+    <div class="modal-panel compact-panel">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="badge-live amber">SYSTEM ARCHITECTURE</span>
+          <h3 id="about-modal-title">About the Arduino Home Security System</h3>
+        </div>
+        <button class="modal-close" type="button" data-close-modal aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body-copy">
+        <p>
+          Designed and engineered by <strong>Vigneshwaran J</strong>, this Home Security System bridges embedded <strong>Arduino UNO</strong> hardware sensors with a real-time web monitoring dashboard powered by <strong>HTML5, CSS3, JavaScript, PHP, and MySQL</strong>.
+        </p>
+        <ul class="arch-list">
+          <li><strong>1. Edge Sensing:</strong> IR obstacle/motion sensors continuously monitor entry points at millisecond intervals.</li>
+          <li><strong>2. Local Response:</strong> Arduino UNO instantaneously switches status LEDs (Green → Red) and drives an active piezo buzzer alarm.</li>
+          <li><strong>3. Cloud &amp; Web Telemetry:</strong> Events are transmitted to the PHP/MySQL backend, rendered on the live IDS Monitoring console, and pushed via Telegram Bot notifications.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       CONTACT / SECURE YOUR HOME MODAL
+       ========================================================= -->
+  <div class="modal-backdrop" id="contact-modal" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title" hidden>
+    <div class="modal-panel compact-panel">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="badge-live amber">CONNECT</span>
+          <h3 id="contact-modal-title">Contact — Vigneshwaran J</h3>
+        </div>
+        <button class="modal-close" type="button" data-close-modal aria-label="Close">✕</button>
+      </div>
+      <form class="contact-form" id="contact-form">
+        <p class="contact-intro">Have a question about the Arduino UNO Home Security System or want to collaborate?</p>
+        <div class="form-row">
+          <label for="contact-name">Your Name</label>
+          <input id="contact-name" type="text" placeholder="Enter your name" required />
+        </div>
+        <div class="form-row">
+          <label for="contact-email">Email Address</label>
+          <input id="contact-email" type="email" placeholder="you@example.com" required />
+        </div>
+        <div class="form-row">
+          <label for="contact-msg">Message</label>
+          <textarea id="contact-msg" rows="3" placeholder="Tell us about your security project inquiry..." required></textarea>
+        </div>
+        <button type="submit" class="btn-primary-amber full-width">
+          <span>Send Security Inquiry →</span>
+        </button>
+        <div id="contact-feedback" class="contact-feedback" hidden></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Local Three.js + App Scripts -->
+  <script src="assets/js/vendor/three.min.js"></script>
+  <script src="assets/js/animations-2d.js"></script>
+  <script src="assets/js/scenes-3d.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
